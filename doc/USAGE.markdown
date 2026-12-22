@@ -66,132 +66,130 @@ The SQL syntax itself is sqlite's syntax. For details look at https://www.sqlite
 ## RUNTIME OPTIONS
 q can also get some runtime flags. The following parameters can be used, all optional:
 
-````
-Options:
-  -h, --help            show this help message and exit
-  -v, --version         Print version
-  -V, --verbose         Print debug info in case of problems
-  -S SAVE_DB_TO_DISK_FILENAME, --save-db-to-disk=SAVE_DB_TO_DISK_FILENAME
-                        Save database to an sqlite database file
-  -C CACHING_MODE, --caching-mode=CACHING_MODE
-                        Choose the autocaching mode (none/read/readwrite).
-                        Autocaches files to disk db so further queries will be
-                        faster. Caching is done to a side-file with the same
-                        name of the table, but with an added extension .qsql
-  --dump-defaults       Dump all default values for parameters and exit. Can
-                        be used in order to make sure .qrc file content is
-                        being read properly.
-  --max-attached-sqlite-databases=MAX_ATTACHED_SQLITE_DATABASES
-                        Set the maximum number of concurrently-attached sqlite
-                        dbs. This is a compile time definition of sqlite. q's
-                        performance will slow down once this limit is reached
-                        for a query, since it will perform table copies in
-                        order to avoid that limit.
-  --overwrite-qsql=OVERWRITE_QSQL
-                        When used, qsql files (both caches and store-to-db)
-                        will be overwritten if they already exist. Use with
-                        care.
+    Options:
+      -h, --help            show this help message and exit
+      -v, --version         Print version
+      -V, --verbose         Print debug info in case of problems
+      -S SAVE_DB_TO_DISK_FILENAME, --save-db-to-disk=SAVE_DB_TO_DISK_FILENAME
+                            Save database to an sqlite database file
+      -C CACHING_MODE, --caching-mode=CACHING_MODE
+                            Choose the autocaching mode (none/read/readwrite).
+                            Autocaches files to disk db so further queries will be
+                            faster. Caching is done to a side-file with the same
+                            name of the table, but with an added extension .qsql
+      --dump-defaults       Dump all default values for parameters and exit. Can
+                            be used in order to make sure .qrc file content is
+                            being read properly.
+      --max-attached-sqlite-databases=MAX_ATTACHED_SQLITE_DATABASES
+                            Set the maximum number of concurrently-attached sqlite
+                            dbs. This is a compile time definition of sqlite. q's
+                            performance will slow down once this limit is reached
+                            for a query, since it will perform table copies in
+                            order to avoid that limit.
+      --overwrite-qsql=OVERWRITE_QSQL
+                            When used, qsql files (both caches and store-to-db)
+                            will be overwritten if they already exist. Use with
+                            care.
 
-  Input Data Options:
-    -H, --skip-header   Skip header row. This has been changed from earlier
-                        version - Only one header row is supported, and the
-                        header row is used for column naming
-    -d DELIMITER, --delimiter=DELIMITER
-                        Field delimiter. If none specified, then space is used
-                        as the delimiter.
-    -p, --pipe-delimited
-                        Same as -d '|'. Added for convenience and readability
-    -t, --tab-delimited
-                        Same as -d <tab>. Just a shorthand for handling
-                        standard tab delimited file You can use $'\t' if you
-                        want (this is how Linux expects to provide tabs in the
-                        command line
-    -e ENCODING, --encoding=ENCODING
-                        Input file encoding. Defaults to UTF-8. set to none
-                        for not setting any encoding - faster, but at your own
-                        risk...
-    -z, --gzipped       Data is gzipped. Useful for reading from stdin. For
-                        files, .gz means automatic gunzipping
-    -A, --analyze-only  Analyze sample input and provide information about
-                        data types
-    -m MODE, --mode=MODE
-                        Data parsing mode. fluffy, relaxed and strict. In
-                        strict mode, the -c column-count parameter must be
-                        supplied as well
-    -c COLUMN_COUNT, --column-count=COLUMN_COUNT
-                        Specific column count when using relaxed or strict
-                        mode
-    -k, --keep-leading-whitespace
-                        Keep leading whitespace in values. Default behavior
-                        strips leading whitespace off values, in order to
-                        provide out-of-the-box usability for simple use cases.
-                        If you need to preserve whitespace, use this flag.
-    --disable-double-double-quoting
-                        Disable support for double double-quoting for escaping
-                        the double quote character. By default, you can use ""
-                        inside double quoted fields to escape double quotes.
-                        Mainly for backward compatibility.
-    --disable-escaped-double-quoting
-                        Disable support for escaped double-quoting for
-                        escaping the double quote character. By default, you
-                        can use \" inside double quoted fields to escape
-                        double quotes. Mainly for backward compatibility.
-    --as-text           Don't detect column types - All columns will be
-                        treated as text columns
-    -w INPUT_QUOTING_MODE, --input-quoting-mode=INPUT_QUOTING_MODE
-                        Input quoting mode. Possible values are all, minimal
-                        and none. Note the slightly misleading parameter name,
-                        and see the matching -W parameter for output quoting.
-    -M MAX_COLUMN_LENGTH_LIMIT, --max-column-length-limit=MAX_COLUMN_LENGTH_LIMIT
-                        Sets the maximum column length.
-    -U, --with-universal-newlines
-                        Expect universal newlines in the data. Limitation: -U
-                        works only with regular files for now, stdin or .gz
-                        files are not supported yet.
+      Input Data Options:
+        -H, --skip-header   Skip header row. This has been changed from earlier
+                            version - Only one header row is supported, and the
+                            header row is used for column naming
+        -d DELIMITER, --delimiter=DELIMITER
+                            Field delimiter. If none specified, then space is used
+                            as the delimiter.
+        -p, --pipe-delimited
+                            Same as -d '|'. Added for convenience and readability
+        -t, --tab-delimited
+                            Same as -d <tab>. Just a shorthand for handling
+                            standard tab delimited file You can use $'\t' if you
+                            want (this is how Linux expects to provide tabs in the
+                            command line
+        -e ENCODING, --encoding=ENCODING
+                            Input file encoding. Defaults to UTF-8. set to none
+                            for not setting any encoding - faster, but at your own
+                            risk...
+        -z, --gzipped       Data is gzipped. Useful for reading from stdin. For
+                            files, .gz means automatic gunzipping
+        -A, --analyze-only  Analyze sample input and provide information about
+                            data types
+        -m MODE, --mode=MODE
+                            Data parsing mode. fluffy, relaxed and strict. In
+                            strict mode, the -c column-count parameter must be
+                            supplied as well
+        -c COLUMN_COUNT, --column-count=COLUMN_COUNT
+                            Specific column count when using relaxed or strict
+                            mode
+        -k, --keep-leading-whitespace
+                            Keep leading whitespace in values. Default behavior
+                            strips leading whitespace off values, in order to
+                            provide out-of-the-box usability for simple use cases.
+                            If you need to preserve whitespace, use this flag.
+        --disable-double-double-quoting
+                            Disable support for double double-quoting for escaping
+                            the double quote character. By default, you can use ""
+                            inside double quoted fields to escape double quotes.
+                            Mainly for backward compatibility.
+        --disable-escaped-double-quoting
+                            Disable support for escaped double-quoting for
+                            escaping the double quote character. By default, you
+                            can use \" inside double quoted fields to escape
+                            double quotes. Mainly for backward compatibility.
+        --as-text           Don't detect column types - All columns will be
+                            treated as text columns
+        -w INPUT_QUOTING_MODE, --input-quoting-mode=INPUT_QUOTING_MODE
+                            Input quoting mode. Possible values are all, minimal
+                            and none. Note the slightly misleading parameter name,
+                            and see the matching -W parameter for output quoting.
+        -M MAX_COLUMN_LENGTH_LIMIT, --max-column-length-limit=MAX_COLUMN_LENGTH_LIMIT
+                            Sets the maximum column length.
+        -U, --with-universal-newlines
+                            Expect universal newlines in the data. Limitation: -U
+                            works only with regular files for now, stdin or .gz
+                            files are not supported yet.
 
-  Output Options:
-    -D OUTPUT_DELIMITER, --output-delimiter=OUTPUT_DELIMITER
-                        Field delimiter for output. If none specified, then
-                        the -d delimiter is used if present, or space if no
-                        delimiter is specified
-    -P, --pipe-delimited-output
-                        Same as -D '|'. Added for convenience and readability.
-    -T, --tab-delimited-output
-                        Same as -D <tab>. Just a shorthand for outputting tab
-                        delimited output. You can use -D $'\t' if you want.
-    -O, --output-header
-                        Output header line. Output column-names are determined
-                        from the query itself. Use column aliases in order to
-                        set your column names in the query. For example,
-                        'select name FirstName,value1/value2 MyCalculation
-                        from ...'. This can be used even if there was no
-                        header in the input.
-    -b, --beautify      Beautify output according to actual values. Might be
-                        slow...
-    -f FORMATTING, --formatting=FORMATTING
-                        Output-level formatting, in the format X=fmt,Y=fmt
-                        etc, where X,Y are output column numbers (e.g. 1 for
-                        first SELECT column etc.
-    -E OUTPUT_ENCODING, --output-encoding=OUTPUT_ENCODING
-                        Output encoding. Defaults to 'none', leading to
-                        selecting the system/terminal encoding
-    -W OUTPUT_QUOTING_MODE, --output-quoting-mode=OUTPUT_QUOTING_MODE
-                        Output quoting mode. Possible values are all, minimal,
-                        nonnumeric and none. Note the slightly misleading
-                        parameter name, and see the matching -w parameter for
-                        input quoting.
-    -L, --list-user-functions
-                        List all user functions
+      Output Options:
+        -D OUTPUT_DELIMITER, --output-delimiter=OUTPUT_DELIMITER
+                            Field delimiter for output. If none specified, then
+                            the -d delimiter is used if present, or space if no
+                            delimiter is specified
+        -P, --pipe-delimited-output
+                            Same as -D '|'. Added for convenience and readability.
+        -T, --tab-delimited-output
+                            Same as -D <tab>. Just a shorthand for outputting tab
+                            delimited output. You can use -D $'\t' if you want.
+        -O, --output-header
+                            Output header line. Output column-names are determined
+                            from the query itself. Use column aliases in order to
+                            set your column names in the query. For example,
+                            'select name FirstName,value1/value2 MyCalculation
+                            from ...'. This can be used even if there was no
+                            header in the input.
+        -b, --beautify      Beautify output according to actual values. Might be
+                            slow...
+        -f FORMATTING, --formatting=FORMATTING
+                            Output-level formatting, in the format X=fmt,Y=fmt
+                            etc, where X,Y are output column numbers (e.g. 1 for
+                            first SELECT column etc.
+        -E OUTPUT_ENCODING, --output-encoding=OUTPUT_ENCODING
+                            Output encoding. Defaults to 'none', leading to
+                            selecting the system/terminal encoding
+        -W OUTPUT_QUOTING_MODE, --output-quoting-mode=OUTPUT_QUOTING_MODE
+                            Output quoting mode. Possible values are all, minimal,
+                            nonnumeric and none. Note the slightly misleading
+                            parameter name, and see the matching -w parameter for
+                            input quoting.
+        -L, --list-user-functions
+                            List all user functions
 
-  Query Related Options:
-    -q QUERY_FILENAME, --query-filename=QUERY_FILENAME
-                        Read query from the provided filename instead of the
-                        command line, possibly using the provided query
-                        encoding (using -Q).
-    -Q QUERY_ENCODING, --query-encoding=QUERY_ENCODING
-                        query text encoding. Experimental. Please send your
-                        feedback on this
-```
+      Query Related Options:
+        -q QUERY_FILENAME, --query-filename=QUERY_FILENAME
+                            Read query from the provided filename instead of the
+                            command line, possibly using the provided query
+                            encoding (using -Q).
+        -Q QUERY_ENCODING, --query-encoding=QUERY_ENCODING
+                            query text encoding. Experimental. Please send your
+                            feedback on this
 
 ### Table names
 The table names are the actual file names that you want to read from. Path names are allowed. Use "-" if you want to read from stdin (e.g. `q "SELECT * FROM -"`)
