@@ -40,6 +40,7 @@ q_version = '3.1.6'
 #__all__ = [ 'QTextAsData' ]
 
 import os
+import stat
 import sys
 import sqlite3
 import glob
@@ -924,7 +925,10 @@ class Sql(object):
             qsql_filename, table_name = qtable_name.split(":::", 1)
             return '%s:::%s' % (os.path.realpath(os.path.abspath(qsql_filename)),table_name)
         else:
-            return os.path.realpath(os.path.abspath(qtable_name))
+            path = os.path.abspath(qtable_name)
+            # /dev/fd/N can refer to an anonymous pipe whose realpath is
+            # not an openable path (e.g. /proc/.../fd/pipe:[...]).
+            return path if is_fifo(path) else os.path.realpath(path)
 
     def set_effective_table_name(self, qtable_name, effective_table_name):
         if qtable_name in self.qtable_name_effective_table_names.keys():
@@ -1300,12 +1304,23 @@ def skip_BOM(f):
         # TODO Add a test for this
         raise Exception('Tried to skip BOM for "utf-8-sig" encoding and failed. Error message is ' + str(e))
 
+def is_fifo(filename):
+    try:
+        return stat.S_ISFIFO(os.stat(filename).st_mode)
+    except OSError:
+        return False
+
 def detect_qtable_name_source_info(qtable_name,data_streams,read_caching_enabled):
     data_stream = data_streams.get_for_filename(qtable_name)
     xprint("Found data stream %s" % data_stream)
 
     if data_stream is not None:
         return MaterializedStateType.DATA_STREAM, TableSourceType.DATA_STREAM,(data_stream,)
+
+    # A pipe is a one-shot source. Do not consume its contents to probe
+    # for SQLite or consult a cache left by a previous invocation.
+    if is_fifo(qtable_name):
+        return MaterializedStateType.DELIMITED_FILE, TableSourceType.DELIMITED_FILE, (qtable_name, None)
 
     if ':::' in qtable_name:
         qsql_filename, table_name = qtable_name.split(":::", 1)
@@ -1685,6 +1700,8 @@ class MaterializedDelimitedFileState(MaterializedState):
         return should_read_from_cache
 
     def calculate_should_read_from_cache(self):
+        if any(is_fifo(filename) for filename in self.atomic_fns):
+            return None, False
         # TODO cache filename is chosen according to first filename only, which makes multi-file (glob) caching difficult
         #  cache writing is blocked for now in these cases. Will be added in the future (see save_cache_to_disk_if_needed)
         disk_db_filename = self._generate_disk_db_filename(self.atomic_fns[0])
@@ -1735,6 +1752,8 @@ class MaterializedDelimitedFileState(MaterializedState):
         return database_info, relevant_table
 
     def save_cache_to_disk_if_needed(self, disk_db_filename, table_creator):
+        if disk_db_filename is None:
+            return
         if len(self.atomic_fns) > 1:
             xprint("Cannot save cache for multi-files for now, deciding auto-naming for cache is challenging. Will be added in the future.")
             return

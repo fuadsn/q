@@ -25,6 +25,8 @@ from json import JSONEncoder
 from subprocess import PIPE, Popen, STDOUT
 import sys
 import os
+import shutil
+import subprocess
 import time
 from tempfile import NamedTemporaryFile
 import locale
@@ -2522,6 +2524,34 @@ class AnalysisTests(AbstractQTestCase):
 
 
 class StdInTests(AbstractQTestCase):
+
+    @unittest.skipUnless(shutil.which('bash'), 'process substitution requires bash')
+    def test_bash_process_substitution(self):
+        # Read a short input exactly once: probing it as a database discards
+        # the first bytes of the non-seekable stream.
+        result = subprocess.run(
+            ['bash', '-c', '"$1" -d , "select c1,c2 from "<(printf "one,1\ntwo,2\n")',
+             'bash', Q_EXECUTABLE],
+            stdout=PIPE, stderr=PIPE, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines(), [six.b('one,1'), six.b('two,2')])
+
+    @unittest.skipUnless(shutil.which('bash') and hasattr(os, 'mkfifo'),
+                         'named pipe test requires bash and mkfifo')
+    def test_named_pipe_does_not_write_cache(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fifo = os.path.join(directory, 'input')
+            os.mkfifo(fifo)
+            result = subprocess.run(
+                ['bash', '-c', 'printf "one,1\ntwo,2\n" > "$2" & '
+                 'exec "$1" -C readwrite -d , "select c1,c2 from $2"',
+                 'bash', Q_EXECUTABLE, fifo],
+                stdout=PIPE, stderr=PIPE, timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.splitlines(),
+                             [six.b('one,1'), six.b('two,2')])
+            self.assertFalse(os.path.exists(fifo + '.qsql'))
+
 
     def test_stdin_input(self):
         cmd = six.b('printf "%s" | ' + Q_EXECUTABLE + ' -d , "select c1,c2,c3 from -"') % sample_data_no_header
